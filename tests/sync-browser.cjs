@@ -21,14 +21,14 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),
   await b.waitForFunction(()=>JSON.parse(localStorage.getItem('tp_templates')||'[]').length===2);
   assert.equal(await b.evaluate(()=>JSON.parse(localStorage.getItem('tp_branding')).logo),data.tp_branding.logo);
   console.log('PASS another device automatically downloads cloud data without a manual choice');
-  await a.locator('#planName').fill('Automatic update from device A');
+  await a.locator('#planName').fill('Automatic update from device A');await a.locator('#planName').press('Tab');
   await a.waitForFunction(async()=>{const f=await import('./vendor/firebase.js'),{cloudStore}=await import('./firebase-store.mjs'),u=f.getAuth().currentUser,s=cloudStore(f.getFirestore(),u.uid),h=await s.head();return h&&(await s.read(h.version)).tp_draft.name==='Automatic update from device A';});
   await b.evaluate(()=>window.dispatchEvent(new Event('online')));
   await b.waitForFunction(()=>document.querySelector('#planName').value==='Automatic update from device A');
   console.log('PASS plan edits automatically update and propagate to signed-in devices');
-  await a.locator('#planName').fill('Concurrent edit from A');
+  await a.locator('#planName').fill('Concurrent edit from A');await a.locator('#planName').press('Tab');
   await a.waitForFunction(async()=>{const f=await import('./vendor/firebase.js'),{cloudStore}=await import('./firebase-store.mjs'),u=f.getAuth().currentUser,s=cloudStore(f.getFirestore(),u.uid),h=await s.head();return h&&(await s.read(h.version)).tp_draft.name==='Concurrent edit from A';});
-  await b.locator('#planName').fill('Concurrent edit from B');
+  await b.locator('#planName').fill('Concurrent edit from B');await b.locator('#planName').press('Tab');
   await b.waitForFunction(async()=>{const f=await import('./vendor/firebase.js'),{cloudStore}=await import('./firebase-store.mjs'),u=f.getAuth().currentUser,s=cloudStore(f.getFirestore(),u.uid),h=await s.head();return h&&(await s.read(h.version)).tp_draft.name==='Concurrent edit from B';});
   assert.equal(await b.locator('#planName').inputValue(),'Concurrent edit from B');
   console.log('PASS concurrent edits reconcile automatically and preserve the resulting cloud version');
