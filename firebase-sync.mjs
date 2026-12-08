@@ -165,18 +165,19 @@ async function check(){
  await locked(async()=>{
   const token=epoch;head=await store.head();if(token!==epoch)return;
   const stored=(()=>{try{return JSON.parse(localStorage.getItem(META));}catch{return null;}})();base=readBase();const localData=local(),localHash=await digest(canonical(localData));
-  if(stored?.uid&&stored.uid!==user.uid){if(head){await applyMerged(head.version?await store.read(head.version):localData,token);setBase({...head,hash:await digest(canonical(local()))});}return;}
+  if(stored?.uid&&stored.uid!==user.uid){if(head){await applyMerged(await store.read(head.version),token);setBase({...head,hash:await digest(canonical(local()))});setTimeout(()=>location.reload(),100);}return;}
   if(!head){await upload(null,token);return;}
   const remoteData=await store.read(head.version);TP.validateBackup(remoteData);
   const remoteHash=await digest(canonical(remoteData));
   if(localHash===remoteHash){setBase({...head,hash:remoteHash});retryDelay=5000;return;}
   const baseData=base?.version?await store.read(base.version).catch(()=>null):null;
   const merged=mergeSnapshots(baseData,localData,remoteData);
-  const mergedHash=await digest(canonical(merged));
-  if(mergedHash!==localHash)await applyMerged(merged,token);
+  const mergedHash=await digest(canonical(merged)),needsReload=mergedHash!==localHash;
+  if(needsReload)await applyMerged(merged,token);
   if(mergedHash!==remoteHash)await upload(head,token);
   else setBase({...head,hash:remoteHash});
   retryDelay=5000;
+  if(needsReload)setTimeout(()=>location.reload(),100);
  });
 }
 $('cloudBtn').onclick=()=>{$('syncDialog').showModal();check();};
