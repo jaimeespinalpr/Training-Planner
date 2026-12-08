@@ -260,10 +260,16 @@
     }
     function renderLibrary(){const track=getState().track,category=activeLibraryCategory,search=key($('librarySearch').value);const items=combinedLibrary().filter(x=>x.track===track&&(category==='__all__'||key(x.category)===key(category))&&key(x.name+' '+x.notes+' '+x.category).includes(search)).sort((a,b)=>a.category.localeCompare(b.category)||a.name.localeCompare(b.name));
       $('libraryItems').innerHTML=items.length?items.map(x=>`<article class="library-item"><div class="library-item-main"><strong>${esc(x.name)}</strong><small>${esc(x.category)} · ${x.minutes} min${x.shared?' · Shared':''}</small></div><div class="library-item-actions"><button type="button" data-insert-exercise="${esc(x.id)}" aria-label="Add ${esc(x.name)} to the plan" title="Add to plan">Add</button>${x.shared?'':`<button type="button" class="library-remove" data-forget-exercise="${esc(x.id)}" aria-label="Remove ${esc(x.name)} from library" title="Remove from library">×</button>`}</div>${x.notes?.trim()?'<details class="library-notes"><summary>Details</summary><p>'+esc(x.notes)+'</p></details>':''}</article>`).join(''):'<p>No exercises match this search. Try a different term or category.</p>';}
+    let pendingRowsRefresh=false;
+    $('rows').addEventListener('focusout',()=>Promise.resolve().then(()=>{
+      if(pendingRowsRefresh&&!$('rows').contains(document.activeElement)){pendingRowsRefresh=false;renderRows();}
+    }));
     window.addEventListener('tp-shared-exercises-changed',()=>{
       const next=read('tp_shared_exercise_library_v1',[]);
       sharedLibrary=Array.isArray(next)?next.map(item=>({...item,category:categoryForTrack(item.category,item.track),shared:true})):[];
-      renderRows();if($('libraryDialog')?.open)renderLibrary();
+      if($('rows').contains(document.activeElement)){pendingRowsRefresh=true;updateSummary();}
+      else renderRows();
+      if($('libraryDialog')?.open)renderLibrary();
     });
     $('librarySearch').oninput=renderLibrary;$('closeLibrary').onclick=()=>$('libraryDialog').close();
     $('libraryItems').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.insertExercise||b.dataset.forgetExercise;const item=combinedLibrary().find(x=>x.id===id);if(!item)return;
