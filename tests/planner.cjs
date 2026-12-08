@@ -26,6 +26,7 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),
  assert.equal(await page.locator('#totalMinutes').inputValue(),'90','restoring warm-up time must update the total immediately');
  assert.equal(await page.locator('#planName').evaluate(e=>getComputedStyle(e).fontSize),'16px');
  assert.equal(await page.locator('#mobileActionBar').isVisible(),true);
+ assert.equal(await page.locator('#loadPlanBtn').isVisible(),true,'Load a Plan must be available at the top beside New Plan');
  assert.equal(await page.locator('#saveBtn').isVisible(),false);
  const headerActionsOverlap=await page.evaluate(()=>{const a=document.querySelector('#savedState').getBoundingClientRect(),b=document.querySelector('#newBtn').getBoundingClientRect();return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;});assert.equal(headerActionsOverlap,false,'saved status and new-plan button must not overlap');
  assert.match(await page.locator('#savedState').innerText(),/Draft saved/i);
@@ -49,6 +50,8 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),
  const backup=JSON.parse(fs.readFileSync(backupPath,'utf8'));assert.equal(backup.format,'training-planner-backup');assert.equal(backup.version,1);assert(backup.data.tp_draft);assert(backup.data.tp_branding);assert(Array.isArray(backup.data.tp_warmup_templates));
  await page.locator('#planName').fill('Changed after backup');page.once('dialog',d=>d.accept());await page.locator('#importBackup').setInputFiles(backupPath);await page.waitForFunction(()=>document.querySelector('#planName')?.value==='Competition Prep');assert.match(await page.locator('#savedState').innerText(),/Draft saved/i);
  await page.locator('#backupBtn').click();const malformedBackup=JSON.parse(fs.readFileSync(backupPath,'utf8'));malformedBackup.data.tp_draft.rows=[null];const malformedPath=path.join(out,'malformed-backup.json');fs.writeFileSync(malformedPath,JSON.stringify(malformedBackup));await page.locator('#importBackup').setInputFiles(malformedPath);await page.waitForFunction(()=>/invalid plan rows/i.test(document.querySelector('#backupStatus').textContent));assert.match(await page.locator('#backupStatus').innerText(),/invalid plan rows/i);assert.equal(await page.locator('#planName').inputValue(),'Competition Prep');await page.locator('#closeBackup').click();
+ await page.locator('#newBtn').click();
+ await page.locator('#mobileAddSection').click();await page.locator('#librarySearch').fill('Neutral hand fight drill');assert.equal(await page.locator('.library-item').count(),1,'a custom exercise must remain in the shared plan library after starting a new plan');await page.locator('#closeLibrary').click();
  const pdfLayout=await page.evaluate(()=>PlannerPDF.layout);
  assert.deepEqual(pdfLayout,{
    style:'daily-schedule',
@@ -70,9 +73,10 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),
  await page.locator('#planName').fill('Entrenamiento del día');await page.locator('#planDate').fill('2026-09-16');await page.locator('[data-i="0"][data-k="2"]').evaluate((e,value)=>{e.value=value;e.dispatchEvent(new Event('input',{bubbles:true}));},'Movilidad, coordinación y entrada a piernas.');
  await page.locator('#mobileSavePlan').click();await page.reload();assert.equal(await page.locator('#planName').inputValue(),'Entrenamiento del día');
  assert.match(await page.locator('#savedState').innerText(),/Draft saved/i);
- await page.locator('[data-load="0"]').click();
+ await page.locator('#loadPlanBtn').click();assert.equal(await page.locator('#loadPlanDialog').evaluate(e=>e.open),true);assert.equal(await page.locator('#loadPlans [data-load="0"]').count(),1);await page.locator('#loadPlans [data-load="0"]').click();assert.equal(await page.locator('#planName').inputValue(),'Entrenamiento del día');
+ await page.locator('#templates [data-load="0"]').click();
  const existingName=await page.locator('#planName').inputValue();
- await page.locator('[data-duplicate="0"]').click();
+ await page.locator('#templates [data-duplicate="0"]').click();
  assert.match(await page.locator('#planName').inputValue(),new RegExp(`${existingName.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}.*copy`,'i'));
  await page.locator('[data-track="lifting"]').click();await page.locator('[data-track="wrestling"]').click();assert.equal(await page.locator('#planName').inputValue(),'Entrenamiento del día (Copy)');
  for(const w of [320,390,768,1280]){await page.setViewportSize({width:w,height:844});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`overflow ${w}`);if(w>650)assert.equal(await page.locator('#mobileActionBar').isVisible(),false);}
