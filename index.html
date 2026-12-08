@@ -4,19 +4,19 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#151515"><meta name="description" content="Mobile-first wrestling training planner">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307131f'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='Arial' font-size='24' font-weight='700' fill='%23c9f36b'%3ETP%3C/text%3E%3C/svg%3E">
-  <title>Young Guns Nashville | Training Planner</title><link rel="stylesheet" href="styles.css?v=14"><link rel="stylesheet" href="document-ui.css?v=6"><link rel="stylesheet" href="mobile.css?v=4">
+  <title>Young Guns Nashville | Training Planner</title><link rel="stylesheet" href="styles.css?v=15"><link rel="stylesheet" href="document-ui.css?v=6"><link rel="stylesheet" href="mobile.css?v=5">
 </head>
 <body>
   <header class="topbar"><div class="brand"><img id="brandLogo" alt="Young Guns Nashville logo"><div><strong>Training Planner</strong><small id="brandClub">Young Guns Nashville</small></div></div><button id="saveBtn" class="button primary">Save plan</button></header>
   <main class="shell">
-    <section class="sync-bar" aria-label="Cloud sync"><span id="syncSummary" role="status">Saved on this device</span><button id="cloudBtn" class="button ghost" type="button">Account &amp; sync</button></section>
+    <section class="sync-bar" aria-label="Account"><button id="cloudBtn" class="button ghost" type="button">Account</button></section>
     <section class="hero"><div><p class="eyebrow">BUILD. ASSIGN. EXECUTE.</p><h1>Plan the work.<br><em>Win the match.</em></h1><p class="hero-copy">A focused training workspace for wrestling coaches, built for the phone first.</p></div></section>
     <nav class="track-tabs" aria-label="Training tracks"><button class="track active" data-track="wrestling">Wrestling</button><button class="track" data-track="lifting">Lifting</button><button class="track" data-track="mental">Mind &amp; Focus</button></nav>
     <section class="planner-card"><div class="section-head"><div><p class="eyebrow">SESSION BUILDER</p><h2 id="trackTitle">Wrestling practice</h2></div><div class="section-head-actions"><span id="savedState" class="status">Saved on this device</span><button id="loadPlanBtn" class="button ghost load-plan-button" type="button">Load a Plan</button><button id="newBtn" class="button new-plan-button" type="button">＋ Start a new plan</button></div></div>
       <div class="meta-grid"><label>Plan name<input id="planName" value="Competition Prep — Week 1"></label><label>Date<input id="planDate" type="date"></label><label>Total minutes<input id="totalMinutes" type="number" min="0" value="90" readonly aria-readonly="true"></label></div>
       <div class="progress-line"><span id="timeLabel">0 / 90 min</span><div><i id="timeBar"></i></div></div>
       <nav id="sectionJump" class="section-jump" aria-label="Jump to a training section"></nav>
-      <p class="library-hint">New exercises sync across signed-in accounts when online. Training plans remain private to each account.</p><button id="openLibrary" class="button ghost" type="button">Exercise library by category</button><div id="planWarnings" class="plan-warnings" role="status" aria-live="polite"></div><div id="rows" class="rows"></div><button id="addRow" class="add-row">＋ Add activity</button>
+      <button id="openLibrary" class="button ghost" type="button">Exercise library by category</button><div id="planWarnings" class="plan-warnings" role="status" aria-live="polite"></div><div id="rows" class="rows"></div><button id="addRow" class="add-row">＋ Add activity</button>
       <div class="actions"><button id="customizeBtn" class="button ghost">Customize</button><button id="editTemplateBtn" class="button ghost">Edit Template</button><button id="backupBtn" class="button ghost">Backup / restore</button><button id="pdfBtn" class="button secondary">Save PDF</button><button id="shareBtn" class="button ghost">Share PDF</button></div>
     </section>
     <section class="bottom-grid"><article class="mini-card"><p class="eyebrow">SAVED PLANS</p><h3>Saved plans &amp; templates</h3><div id="templates" class="template-list"></div></article><article class="mini-card accent-card"><p class="eyebrow">COACH NOTE</p><h3>Keep it actionable.</h3><p>Use short activities, clear time blocks, and one coaching cue per section.</p></article></section>
@@ -67,14 +67,9 @@
     <button id="closeBackup" class="button ghost" type="button">Close</button>
   </dialog>
   <dialog id="syncDialog" aria-labelledby="syncTitle">
-    <h2 id="syncTitle">Account &amp; sync</h2><p id="syncAccount"></p>
-    <p id="syncStatus" role="status" aria-live="polite">Loading account settings…</p>
+    <h2 id="syncTitle">Account</h2><p id="syncAccount"></p>
     <div class="actions"><button id="syncSignIn" class="button secondary" type="button">Sign in with Google</button><button id="syncSignOut" class="button ghost" type="button" hidden>Sign out</button></div>
-    <p>Sign in with the same account on each device. Local edits save immediately; cloud sync runs when online. Your first upload uses this device’s existing plans, exercise libraries, and images.</p>
-    <div class="actions"><button id="syncUpload" class="button secondary" type="button" disabled>Start sync with this device</button><button id="syncDownload" class="button ghost" type="button" disabled>Load cloud copy</button><button id="syncCheck" class="button ghost" type="button" disabled>Check sync</button></div>
-    <p>When copies differ, choose which to use. Recovery backups and previous cloud versions keep the other copy available. Signing out keeps this device’s data; use a trusted device.</p>
-    <div class="actions"><button id="cloudHistory" class="button ghost" type="button" disabled>Cloud history</button><button id="localHistory" class="button ghost" type="button">Recovery backups</button></div>
-    <div id="syncHistory"></div><button id="syncClose" class="button ghost" type="button">Close</button>
+    <button id="syncClose" class="button ghost" type="button">Close</button>
   </dialog>
   <nav id="mobileActionBar" class="mobile-action-bar" aria-label="Quick plan actions">
     <span id="mobileTimeSummary">90 min</span>
@@ -83,5 +78,5 @@
     <button id="mobileSavePdf" type="button">PDF</button>
   </nav>
   <script src="vendor/young-guns-logo.js?v=1"></script><script src="vendor/jspdf.umd.min.js"></script><script src="vendor/jspdf.plugin.autotable.min.js"></script><script src="pdf-export.js?v=13"></script><script src="sections.js?v=24"></script><script src="app.js?v=20"></script>
-  <script src="firebase-config.public.js"></script><script type="module" src="firebase-sync.mjs"></script>
+  <script src="firebase-config.public.js"></script><script type="module" src="firebase-sync.mjs?v=2"></script>
 </body></html>
