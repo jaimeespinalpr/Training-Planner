@@ -24,6 +24,19 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),
  assert.match(await warmupTime.evaluate(e=>e.closest('.exercise-section').querySelector('[data-section-total]').textContent),/20 min/);
  await warmupTime.fill('15');
  assert.equal(await page.locator('#totalMinutes').inputValue(),'90','restoring warm-up time must update the total immediately');
+ await page.evaluate(()=>{const key='tp_shared_exercise_library_v1',items=JSON.parse(localStorage.getItem(key)||'[]');items.push({id:'shared-warmup-test',track:'wrestling',category:'Warm-up',name:'Shared Warm-up Drill',minutes:0,notes:'',shared:true});localStorage.setItem(key,JSON.stringify(items));window.dispatchEvent(new Event('tp-shared-exercises-changed'));});
+ await page.locator('.warmup-controls>summary').click();
+ assert(await page.locator('.warmup-item').count()>0,'Warm-up setup must list exercises from the library inline');
+ assert.equal(await page.locator('.warmup-item').filter({hasText:'Shared Warm-up Drill'}).count(),1,'shared library warm-up exercises must appear in the setup');
+ const highKnees=page.locator('.warmup-item').filter({hasText:'High knees'});
+ assert.equal(await highKnees.locator('[data-warmup-add]').count(),1);
+ await highKnees.locator('[data-warmup-add]').click();
+ assert.equal(await page.locator('.warmup-row input[data-k="0"][value="High knees"]').count(),1);
+ await page.locator('.warmup-item').filter({hasText:'High knees'}).locator('[data-warmup-remove]').click();
+ assert.equal(await page.locator('.warmup-row input[data-k="0"][value="High knees"]').count(),0,'Remove must take an exercise out of the current Warm-up set');
+ await page.locator('.warmup-item').filter({hasText:'High knees'}).locator('[data-warmup-add]').click();
+ page.once('dialog',dialog=>dialog.accept('Regression Warm-up Group'));await page.locator('[data-warmup-save-template]').click();
+ assert(await page.evaluate(()=>JSON.parse(localStorage.getItem('tp_warmup_templates')||'[]').some(group=>group.name==='Regression Warm-up Group'&&group.rows.some(row=>row[0]==='High knees'))),'a selected Warm-up set must be saved for future plans');
  assert.equal(await page.locator('#planName').evaluate(e=>getComputedStyle(e).fontSize),'16px');
  assert.equal(await page.locator('#mobileActionBar').isVisible(),true);
  assert.equal(await page.locator('#loadPlanBtn').isVisible(),true,'Load a Plan must be available at the top beside New Plan');
@@ -52,6 +65,7 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),
  await page.locator('#backupBtn').click();const malformedBackup=JSON.parse(fs.readFileSync(backupPath,'utf8'));malformedBackup.data.tp_draft.rows=[null];const malformedPath=path.join(out,'malformed-backup.json');fs.writeFileSync(malformedPath,JSON.stringify(malformedBackup));await page.locator('#importBackup').setInputFiles(malformedPath);await page.waitForFunction(()=>/invalid plan rows/i.test(document.querySelector('#backupStatus').textContent));assert.match(await page.locator('#backupStatus').innerText(),/invalid plan rows/i);assert.equal(await page.locator('#planName').inputValue(),'Competition Prep');await page.locator('#closeBackup').click();
  await page.locator('#newBtn').click();
  await page.locator('#mobileAddSection').click();await page.locator('#librarySearch').fill('Neutral hand fight drill');assert.equal(await page.locator('.library-item').count(),1,'a custom exercise must remain in the shared plan library after starting a new plan');await page.locator('#closeLibrary').click();
+ const warmupPanel=page.locator('.warmup-controls');await warmupPanel.locator('[data-warmup-mode]').selectOption({label:'Regression Warm-up Group'});await warmupPanel.locator('[data-warmup-add-all]').click();assert.equal(await page.locator('.warmup-row input[data-k="0"][value="High knees"]').count(),1,'a saved group must be selectable and loadable in a new plan');await page.locator('.warmup-item').filter({hasText:'High knees'}).locator('[data-warmup-remove]').click();await page.locator('[data-warmup-update-template]').click();assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('tp_warmup_templates')||'[]').find(group=>group.name==='Regression Warm-up Group').rows.some(row=>row[0]==='High knees')),false,'edits can update the selected saved group for next time');
  const pdfLayout=await page.evaluate(()=>PlannerPDF.layout);
  assert.deepEqual(pdfLayout,{
    style:'daily-schedule',
