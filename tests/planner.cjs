@@ -24,6 +24,14 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),
  await page.locator('#sectionJump button').nth(2).click();await page.waitForFunction(()=>Math.abs(document.querySelectorAll('.exercise-section')[2].getBoundingClientRect().top)<160);
  await page.locator('.exercise-section').first().locator('[data-add-exercise]').click();
  assert.equal(await page.locator('.exercise-section').first().evaluate(e=>e.classList.contains('is-empty')),false);
+ const exerciseEditor=page.locator('.exercise-section').first().locator('.row input[data-k="0"]').last();
+ await exerciseEditor.fill('Neutral hand fight');
+ await page.evaluate(()=>window.dispatchEvent(new Event('tp-shared-exercises-changed')));
+ assert.equal(await exerciseEditor.evaluate(e=>document.activeElement===e),true,'a shared-library refresh must not steal focus while editing a row');
+ await page.keyboard.type(' drill');
+ assert.equal(await exerciseEditor.inputValue(),'Neutral hand fight drill');
+ await exerciseEditor.blur();
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem('tp_exercise_library_v1')||'[]').some(item=>item.name==='Neutral hand fight drill'));
  await page.reload();
  assert.match(await page.locator('#planWarnings').innerText(),/needs? a name and a positive time/i);
   await page.locator('#mobileAddSection').click();assert.equal(await page.locator('#libraryDialog').evaluate(e=>e.open),true);assert.equal(await page.locator('#libraryCategory').count(),0,'the category dropdown must not be shown');await page.locator('#librarySearch').fill('Light jog');assert.equal(await page.locator('.library-item').count(),1);assert.match(await page.locator('.library-item').nth(0).innerText(),/Warm-up|Cool Down/i);await page.locator('#closeLibrary').click();
