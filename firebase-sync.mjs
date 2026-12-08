@@ -162,7 +162,8 @@ async function upload(expected,token){
  setBase(next);head=next;retryDelay=5000;
 }
 async function check(){
- if(!user||busy)return;
+ if(!user)return;
+ if(busy){clearTimeout(timer);timer=setTimeout(check,1000);return;}
  await locked(async()=>{
   const token=epoch;head=await store.head();if(token!==epoch)return;
   const stored=(()=>{try{return JSON.parse(localStorage.getItem(META));}catch{return null;}})();base=readBase();const localData=local(),localHash=await digest(canonical(localData));
