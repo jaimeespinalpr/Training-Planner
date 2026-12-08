@@ -56,3 +56,5 @@
 .sync-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0;font-size:.85rem}.sync-bar span{flex:1;min-width:180px}#syncDialog{max-width:640px}#syncHistory{max-height:240px;overflow:auto}#syncHistory button{white-space:normal;text-align:left}
 
 @media(max-width:650px){.meta-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.meta-grid label{min-width:0}.meta-grid label:first-child{grid-column:1/-1}.meta-grid input{box-sizing:border-box;display:block;width:100%;min-width:0;max-width:100%}}
+
+@media(max-width:650px){.meta-grid{grid-template-columns:minmax(0,1fr)!important;gap:12px}.meta-grid label,.meta-grid label:first-child{grid-column:1;display:block;width:100%;min-width:0}.meta-grid input,.meta-grid input[type=date],.meta-grid input[type=number]{display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;margin-left:0;margin-right:0}}
