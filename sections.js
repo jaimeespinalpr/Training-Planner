@@ -180,7 +180,7 @@
       }
     }
     if(announcementsSeeded)persist('tp_exercise_library_v1',library);
-    function warmupLibraryItems(){return library.filter(x=>x.track==='wrestling'&&key(x.category)==='warm-up').sort((a,b)=>a.name.localeCompare(b.name));}
+    function warmupLibraryItems(){return combinedLibrary().filter(x=>x.track==='wrestling'&&key(x.category)==='warm-up').sort((a,b)=>a.name.localeCompare(b.name));}
     function warmupPanel(state,category){
       if(category!=='Warm-up'||state.track!=='wrestling')return '';
       const selected=state.warmupMode||'coach';
@@ -213,7 +213,7 @@
         }
       }
     }
-    function rememberAll(){getState().rows.filter(r=>!r[4]).forEach(row=>remember(row,false));}
+    function rememberAll(){const state=getState();state.rows.filter(r=>!r[4]).forEach(row=>{const builtIn=isBuiltInExercise({track:state.track,category:row[3],name:row[0]});remember(row,!builtIn);});}
     function renderRows(){
       const state=getState();
       $('rows').innerHTML=state.categories.map((category,c)=>{
