@@ -136,6 +136,7 @@ function mergeSnapshots(baseData,localData,remoteData){
   if(canonical(localValue)===canonical(remoteValue)){merged[key]=localValue;continue;}
   if(baseData&&canonical(localValue)===canonical(baseValue)){merged[key]=remoteValue;continue;}
   if(baseData&&canonical(remoteValue)===canonical(baseValue)){merged[key]=localValue;continue;}
+  if(!baseData&&localValue&&remoteValue&&typeof localValue==='object'&&typeof remoteValue==='object'&&!Array.isArray(localValue)&&!Array.isArray(remoteValue)){merged[key]={...remoteValue,...localValue};continue;}
   if(Array.isArray(localValue)&&Array.isArray(remoteValue)){
    const baseItems=Array.isArray(baseValue)?baseValue:[];
    const identity=item=>item&&typeof item==='object'&&item.id?String(item.id):canonical(item);
