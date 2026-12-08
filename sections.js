@@ -58,7 +58,8 @@
       ['Discuss the Tournament','0',''],
       ['Discuss the Camp','0',''],
       ['Discuss Upcoming Vacations','0',''],
-      ['Open Floor: Does Anyone Have Anything to Share?','0','']
+      ['Open Floor: Does Anyone Have Anything to Share?','0',''],
+      ['Joke of the Day','0','Share a quick, age-appropriate joke to build team connection.']
     ];
     function isBuiltInExercise(item){
       if(!item||typeof item!=='object')return false;
@@ -81,7 +82,7 @@
       return contains(samplePlans[track]||[]);
     }
     const removedLibraryItems={
-      'Roll Call and Announcements':['Attendance Check','Joke of the Day','Goals'],
+      'Roll Call and Announcements':['Attendance Check','Goals'],
       'Warm-up':['Circles around the mat','Jumping jacks','Light jog','Light shadow wrestling'],
       'Introduction of New Techniques or Drills':['Back trip setup','Coach command technique reps','Partner walk-through reps','Slow motion technique reps','Step-slide in stance']
     };
