@@ -16,6 +16,14 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),
  assert.equal(await page.locator('.exercise-section.is-empty').count(),3);
  assert.equal(await page.locator('.warmup-controls').evaluate(e=>e.tagName),'DETAILS');
  assert.equal(await page.locator('.warmup-controls').evaluate(e=>e.open),false,'warm-up editor starts collapsed on mobile');
+ const warmupTime=page.locator('[data-warmup-duration]');
+ assert.equal(await warmupTime.isVisible(),true,'warm-up time must remain editable while setup is collapsed');
+ assert.equal(await warmupTime.inputValue(),'15');
+ await warmupTime.fill('20');
+ assert.equal(await page.locator('#totalMinutes').inputValue(),'95','warm-up minutes must be included in total plan time');
+ assert.match(await warmupTime.evaluate(e=>e.closest('.exercise-section').querySelector('[data-section-total]').textContent),/20 min/);
+ await warmupTime.fill('15');
+ assert.equal(await page.locator('#totalMinutes').inputValue(),'90','restoring warm-up time must update the total immediately');
  assert.equal(await page.locator('#planName').evaluate(e=>getComputedStyle(e).fontSize),'16px');
  assert.equal(await page.locator('#mobileActionBar').isVisible(),true);
  assert.equal(await page.locator('#saveBtn').isVisible(),false);
