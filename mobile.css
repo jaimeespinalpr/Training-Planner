@@ -11,7 +11,7 @@
 .import-backup input{position:absolute;width:1px;height:1px;opacity:0}
 .template .template-actions{display:flex;gap:6px;flex-wrap:wrap}
 .template .template-actions button{min-height:40px;padding:8px 11px}
-.warmup-controls>summary{display:none}
+.warmup-controls>summary{display:flex;cursor:pointer}
 .pdf-preview-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
 .pdf-preview-heading h3{margin:0;font-size:16px}
 .pdf-preview-wrap{overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#f2f2f2}
