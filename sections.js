@@ -21,7 +21,15 @@
     ['Music-Based Coordination: Opposite Hands Side-to-Side',''],
     ['Partner Leapfrog',''],['Partner-Assisted Front Handspring',''],['Partner-Assisted Back Handspring',''],
     ['Partner Bridge Carries',''],['Partner Fireman’s Carry Walk',''],['Partner Front Rolls',''],
-    ['Partner Back Rolls',''],['Partner Wheelbarrow Hops','']
+    ['Partner Back Rolls',''],['Partner Wheelbarrow Hops',''],
+    ['Jog',''],['Hands Forward',''],['Backward Run',''],['Skipping',''],
+    ['Touching High Knees (Same and Opposite Side)',''],['Back and Front Ankle Touch',''],
+    ['Combined Back and Front Ankle Touch',''],['Jump and Touch Knees on a Clap',''],
+    ['360° Turn on a Clap (Both Directions)',''],['Flying Push-Ups',''],['Push-Up to Back',''],
+    ['Ninja Stand-Up',''],['Rocking Chair (Hands-Free and Holding Ankles)',''],
+    ['Headstand Circle',''],['Knee Slide (Three Each Side, One Hand Down)',''],
+    ['Knee-to-Feet to High Jumps',''],['Front Handspring',''],
+    ['Roundoff to 360° Turn and Back Roll','']
   ];
   const coachWarmupItems=[['Agility and foot speed drills',''],['Core and coordination',''],['Front Roll',''],['Back Roll','']];
   const strengthItems=['Sprawl jumps','Bear crawl forward','Bear crawl backward','Bear crawl lateral','Crab walk forward','Crab walk backward','Plank shoulder taps','Push-up to shoulder tap','Partner push resistance','Partner pull resistance','Partner stance push-pull','Shot defense reaction','Hip pop reaction','Core stabilization plank','Side plank hold','Hollow body hold','Superman hold','Sit-outs','Hip heists','Technical stand-ups','Squat jumps','Broad jumps','Split squat jumps','Lateral bounds','Skater jumps','Tuck jumps','Burpees','Medicine ball slams','Medicine ball chest pass','Medicine ball rotational throw','Band-resisted shots','Band-resisted sprawls','Partner bear crawl chase','Rope climbs','Farmer carries','Sandbag carries','Sandbag cleans','Partner carries','Fireman’s carry walk','Wall sits','Walking lunges','Reverse lunges','Cossack squats','Push-ups','Pull-ups','Chin-ups','Dips','Battle ropes','Sled push','Sled pull','Short explosive sprawls'];
