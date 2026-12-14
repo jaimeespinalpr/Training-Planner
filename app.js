@@ -15,8 +15,10 @@
   const persist = (key,value) => {try{localStorage.setItem(key,JSON.stringify(value));window.dispatchEvent(new Event('tp-data-changed'));return true;}catch{toast('Could not save in this browser. Download the PDF to keep your plan.');return false;}};
   const fresh = track => ({track,name:tracks[track].name,date:today(),minutes:90,warmupMinutes:15,rows:clone(tracks[track].rows).map(r=>[...r,''])});
   const normalize = p => {const t=tracks[p?.track]?p.track:'wrestling';return PlannerSections.normalize({...fresh(t),...p,track:t,date:p?.date||today(),rows:Array.isArray(p?.rows)?p.rows:fresh(t).rows});};
-  let state=normalize(read('tp_draft',fresh('wrestling')));
+  // Start each visit with today's local date while preserving the rest of the saved draft.
+  let state=normalize({...read('tp_draft',fresh('wrestling')),date:today()});
   let drafts=read('tp_tracks',{});
+  if(drafts[state.track]&&typeof drafts[state.track]==='object')drafts[state.track]={...drafts[state.track],date:today()};
   let settings={club:'Young Guns Nashville',coach:'',season:'',footer:'',color:'#982b2e',textColor:'#1a1a1a',pageSize:'letter',visualSize:'standard',categoryColors:{},logo:window.YOUNG_GUNS_LOGO,...read('tp_branding',{})};
   if(settings.brandVersion!=='young-guns-nashville-2'){
     const categoryColors={...settings.categoryColors};
