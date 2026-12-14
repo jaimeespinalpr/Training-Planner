@@ -94,6 +94,21 @@
   $('templateCategories').oninput=e=>{if(e.target.dataset.categoryColor!==undefined){const row=e.target.closest('[data-category-index]');templateDraft.categoryColors[templateDraft.categories[Number(row.dataset.categoryIndex)]]=e.target.value;}};
   $('templateForm').onsubmit=e=>{e.preventDefault();templateDraft.color=$('template-document-color').value;templateDraft.textColor=$('template-text-color').value;templateDraft.pageSize=$('template-page-size').value;templateDraft.visualSize=$('template-visual-size').value;state.categories=templateDraft.categories;settings={...settings,...templateDraft};if(persist('tp_branding',settings)){cache();render();$('templateDialog').close();toast('Template settings saved');}};
   let prepared=null,previewUrl=null;
+  $('drivePlanBtn').onclick=async()=>{
+    collect();cache();const incomplete=incompleteActivities();
+    if(incomplete&&!confirm(`${incomplete} ${incomplete===1?'activity is':'activities are'} missing a name or positive time. Continue anyway?`))return;
+    $('driveStatus').textContent='Preparing training plan…';$('driveSaveBtn').disabled=true;$('driveDialog').showModal();
+    try{prepared=await window.PlannerPDF.build(clone(state),clone(settings),tracks[state.track].title);$('driveStatus').textContent='Choose the group folder, then tap Save.';$('driveSaveBtn').disabled=false;}
+    catch(error){$('driveStatus').textContent='Could not prepare this plan. Please try again.';console.error(error);}
+  };
+  $('closeDriveDialog').onclick=()=>$('driveDialog').close();
+  $('driveSaveBtn').onclick=async()=>{
+    if(!prepared)return;const group=$('driveGroup').value;
+    $('driveSaveBtn').disabled=true;$('driveStatus').textContent='Saving…';
+    try{const result=await window.PlannerDrive.savePlanPdf(prepared,group);$('driveStatus').textContent='Saved to Google Drive.';if(result?.url){const link=document.createElement('a');link.href=result.url;link.target='_blank';link.rel='noopener';link.textContent='Open saved plan';$('driveStatus').append(document.createElement('br'),link);}}
+    catch(error){$('driveStatus').textContent=error.message||'Could not save to Google Drive.';}
+    finally{$('driveSaveBtn').disabled=false;}
+  };
   $('pdfBtn').onclick=() => openPdf(false);
   $('shareBtn').onclick=() => openPdf(true);
   async function openPdf(sharing){
