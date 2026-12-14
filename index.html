@@ -17,7 +17,7 @@
       <div class="progress-line"><span id="timeLabel">0 / 90 min</span><div><i id="timeBar"></i></div></div>
       <nav id="sectionJump" class="section-jump" aria-label="Jump to a training section"></nav>
       <button id="openLibrary" class="button ghost" type="button">Exercise library by category</button><div id="planWarnings" class="plan-warnings" role="status" aria-live="polite"></div><div id="rows" class="rows"></div><button id="addRow" class="add-row">＋ Add activity</button>
-      <div class="actions"><button id="customizeBtn" class="button ghost">Customize</button><button id="editTemplateBtn" class="button ghost">Edit Template</button><button id="backupBtn" class="button ghost">Backup / restore</button><button id="pdfBtn" class="button secondary">Save PDF</button><button id="shareBtn" class="button ghost">Share PDF</button></div>
+      <div class="actions"><button id="customizeBtn" class="button ghost">Customize</button><button id="editTemplateBtn" class="button ghost">Edit Template</button><button id="backupBtn" class="button ghost">Backup / restore</button><button id="pdfBtn" class="button secondary">Save PDF</button><button id="drivePlanBtn" class="button ghost" type="button">Add to Google Drive</button><button id="shareBtn" class="button ghost">Share PDF</button></div>
     </section>
     <section class="bottom-grid"><article class="mini-card"><p class="eyebrow">SAVED PLANS</p><h3>Saved plans &amp; templates</h3><div id="templates" class="template-list"></div></article><article class="mini-card accent-card"><p class="eyebrow">COACH NOTE</p><h3>Keep it actionable.</h3><p>Use short activities, clear time blocks, and one coaching cue per section.</p></article></section>
   </main>
@@ -59,6 +59,18 @@
     <p>On supported phones, choose WhatsApp, email, or Files. If your browser cannot share files, the PDF will download instead.</p>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <dialog id="driveDialog" aria-labelledby="driveTitle">
+    <h2 id="driveTitle">Add training plan to Google Drive</h2>
+    <p id="driveStatus" role="status" aria-live="polite">Choose the group folder, then tap Save.</p>
+    <label>Save in
+      <select id="driveGroup">
+        <option value="K–5 Beginners">K–5 Beginners</option>
+        <option value="K–5 Advanced">K–5 Advanced</option>
+        <option value="High Schoolers">High Schoolers</option>
+      </select>
+    </label>
+    <div class="actions"><button id="driveSaveBtn" class="button secondary" type="button">Save</button><button id="closeDriveDialog" class="button ghost" type="button">Cancel</button></div>
+  </dialog>
   <dialog id="backupDialog" aria-labelledby="backupTitle">
     <h2 id="backupTitle">Backup and restore</h2>
     <p id="backupHelp">Plans are stored in this browser on this device. Download a backup to move them to another device; restore replaces this device’s planner data.</p>
@@ -77,6 +89,6 @@
     <button id="mobileSavePlan" type="button">Save plan</button>
     <button id="mobileSavePdf" type="button">PDF</button>
   </nav>
-  <script src="vendor/young-guns-logo.js?v=1"></script><script src="vendor/jspdf.umd.min.js"></script><script src="vendor/jspdf.plugin.autotable.min.js"></script><script src="pdf-export.js?v=13"></script><script src="sections.js?v=26"></script><script src="app.js?v=20"></script>
+  <script src="vendor/young-guns-logo.js?v=1"></script><script src="vendor/jspdf.umd.min.js"></script><script src="vendor/jspdf.plugin.autotable.min.js"></script><script src="pdf-export.js?v=13"></script><script src="sections.js?v=26"></script><script src="app.js?v=21"></script>
   <script src="firebase-config.public.js"></script><script type="module" src="firebase-sync.mjs?v=3"></script>
 </body></html>
