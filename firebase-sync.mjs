@@ -189,6 +189,49 @@ try{
  if(window.FIREBASE_CONFIG?.projectId!=='wrestling-app-dev')throw Error('Firebase configuration is missing.');
  const testing=['localhost','127.0.0.1'].includes(location.hostname)&&window.TP_EMULATORS;
  const app=initializeApp(testing?{...window.FIREBASE_CONFIG,projectId:'demo-training-planner',apiKey:'demo-key'}:window.FIREBASE_CONFIG),auth=getAuth(app);db=getFirestore(app);
+ async function driveRequest(url,options={}){
+  const response=await fetch(url,options),body=await response.json().catch(()=>({}));
+  if(!response.ok)throw Error(body.error?.message||`Google Drive request failed (${response.status}).`);
+  return body;
+ }
+ async function driveToken(){
+  const provider=new GoogleAuthProvider();
+  provider.addScope('https://www.googleapis.com/auth/drive.file');
+  provider.setCustomParameters({prompt:'consent select_account'});
+  const result=await signInWithPopup(auth,provider);
+  const credential=GoogleAuthProvider.credentialFromResult(result);
+  if(!credential?.accessToken)throw Error('Google did not provide Drive access. Please try signing in again.');
+  return credential.accessToken;
+ }
+ async function findDriveFolder(token,name,parentId){
+  const esc=value=>String(value).replace(/\\/g,"\\\\").replace(/'/g,"\\'");
+  const parentClause=parentId==="root"?"'root' in parents":`'${esc(parentId)}' in parents`;
+  const q=`name = '${esc(name)}' and mimeType = 'application/vnd.google-apps.folder' and ${parentClause} and trashed = false`;
+  const params=new URLSearchParams({q,fields:'files(id,name,mimeType,webViewLink)',pageSize:'100'});
+  const data=await driveRequest(`https://www.googleapis.com/drive/v3/files?${params}`,{headers:{Authorization:`Bearer ${token}`}});
+  return data.files?.[0]||null;
+ }
+ async function ensureDriveFolder(token,name,parentId){
+  const existing=await findDriveFolder(token,name,parentId);if(existing)return existing;
+  const metadata={name,mimeType:'application/vnd.google-apps.folder'};
+  if(parentId!=='root')metadata.parents=[parentId];
+  return driveRequest('https://www.googleapis.com/drive/v3/files?fields=id,name,mimeType,webViewLink',{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify(metadata)});
+ }
+ async function savePlanPdf(file,group){
+  const allowed=['K–5 Beginners','K–5 Advanced','High Schoolers'];
+  if(!allowed.includes(group))throw Error('Please choose one of the three group folders.');
+  const token=await driveToken();
+  const root=await ensureDriveFolder(token,'Training plans','root');
+  const folder=await ensureDriveFolder(token,group,root.id);
+  const metadata={name:file.name,mimeType:'application/pdf',parents:[folder.id]};
+  const form=new FormData();
+  form.append('metadata',new Blob([JSON.stringify(metadata)],{type:'application/json'}));
+  form.append('file',file,file.name);
+  const uploaded=await driveRequest('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink',{method:'POST',headers:{Authorization:`Bearer ${token}`},body:form});
+  return {id:uploaded.id,url:uploaded.webViewLink||''};
+ }
+ window.PlannerDrive={savePlanPdf};
+
  // Emulator configuration can only be enabled on loopback hosts.
  if(testing){connectAuthEmulator(auth,'http://127.0.0.1:9098',{disableWarnings:true});connectFirestoreEmulator(db,'127.0.0.1',8088);}
  $('syncSignIn').onclick=()=>locked(async()=>{const provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});await signInWithPopup(auth,provider);setTimeout(check,150);});
